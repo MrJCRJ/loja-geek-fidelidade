@@ -101,17 +101,17 @@ export function scanStatusHint(reason?: string, scanning?: boolean): string {
     case "low_quality":
       return "Imagem escura ou borrada. Melhore a luz da frente.";
     case "unknown":
-      return "Não cadastrado — escaneie o QR ao lado para se registrar.";
+      return "Rosto não reconhecido. Volte para entrar com senha ou criar uma conta.";
     case "ambiguous":
-      return "Rosto não confirmado — cadastre-se pelo QR ou fale no caixa.";
+      return "Rosto não confirmado. Entre com senha ou peça ajuda no balcão.";
     case "no_credit":
-      return "VIP sem crédito. Passe no caixa ou compre horas no site.";
+      return "Sem crédito. Compre tempo no caixa ou volte ao login para pedir hora em aberto.";
     case "no_consent":
       return "Falta consentimento LGPD — refaça o cadastro facial no portal.";
     case "service_down":
       return "Serviço facial reiniciando. Aguarde alguns segundos.";
     default:
-      return "Olhe para a câmera. Só VIP cadastrado libera a máquina.";
+      return "Olhe para a câmera. Confira seu nome antes de entrar.";
   }
 }
 

@@ -214,7 +214,7 @@ export function LockedScreen({
                 onSubmit={e => {
                   e.preventDefault();
                   if(authBusy || (pedir && openCooling)) return;
-                  if(!pedir){ onAccountLogin(username.trim(), password); return; }
+                  if(!pedir){ setRegisterNotice(""); onAccountLogin(username.trim(), password); return; }
                   void onRequestOpen(username.trim(),password).then(sent=>{
                     if(!sent) return;
                     setOpenUntil(Date.now()+120_000);
@@ -272,9 +272,11 @@ export function LockedScreen({
                   required minLength={2} autoComplete="off" disabled={authBusy}/>
               </label>
               <label>Usuário
-                <input value={username} autoComplete="off" placeholder="Mínimo de 3 caracteres" spellCheck={false}
+                <input value={username} autoComplete="off" placeholder="3 a 24 caracteres" spellCheck={false} maxLength={24} aria-describedby="gl-usuario"
+                  pattern="[A-Za-z0-9._]{3,24}" title="De 3 a 24 letras sem acento, números, ponto ou sublinhado"
                   onChange={e=>setUsername(e.target.value)} required minLength={3} disabled={authBusy}/>
               </label>
+              <small className="muted" id="gl-usuario">Use letras sem acento, números, ponto ou sublinhado.</small>
               <label>Senha
                 <input type="password" value={password} autoComplete="new-password" placeholder="Mínimo de 6 caracteres"
                   onChange={e=>setPassword(e.target.value)} required minLength={6} disabled={authBusy}/>

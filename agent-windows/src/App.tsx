@@ -1640,6 +1640,7 @@ export default function App() {
       gate={gate}
       onUseFace={() => {
         setGate("face");
+        setScanReason(undefined);
         setError("");
         setLoginPrompt(null);
         setWelcomeCustomer(null);
