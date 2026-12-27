@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 type Props = {
   open: boolean;
   title: string;
@@ -17,27 +19,27 @@ export function ConfirmModal({
   onConfirm,
   onCancel,
 }: Props) {
+  const ref=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const dialog=ref.current;
+    if (!dialog || !open) return;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[open]);
   if (!open) return null;
   return (
-    <div className="modal-backdrop" role="presentation" onClick={onCancel}>
-      <div
-        className="modal-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="confirm-modal-title"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <dialog ref={ref} className="modal-dialog" aria-labelledby="confirm-modal-title"
+        aria-describedby="confirm-message" onCancel={onCancel}>
         <h2 id="confirm-modal-title">{title}</h2>
-        <p>{message}</p>
+        <p id="confirm-message">{message}</p>
         <div className="row" style={{ justifyContent: "flex-end", marginTop: "1rem" }}>
           <button className="btn ghost" type="button" onClick={onCancel}>
             Cancelar
           </button>
-          <button className={`btn ${danger ? "danger" : ""}`} type="button" onClick={onConfirm} autoFocus>
+          <button className={`btn ${danger ? "danger" : ""}`} type="button" onClick={onConfirm}>
             {confirmLabel}
           </button>
         </div>
-      </div>
-    </div>
+      </dialog>
   );
 }

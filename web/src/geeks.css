@@ -1,0 +1,122 @@
+@font-face{font-family:Geeks;src:url(./brand/dm.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{--font:Geeks,"Segoe UI",sans-serif;--display:var(--font);--geek-navy-deep:#102040;--accent:#ffbe43;--accent-2:#ffd16f;--muted:#adbfda;--ink:#f5f7ff;--panel:#122748;--panel-solid:#172f54;--line:#243f65;--line-strong:#36527a;--field-bg:#0c1c36;--field-bg-focus:#102546;--shadow:0 3px 12px #07132922;--menu:223px}
+body{background:#0a1a35;font-size:15px;line-height:1.45}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:3px solid #6bb7ff;outline-offset:3px}
+.btn{min-height:41px;border-radius:10px;font-size:.94rem;font-weight:670}
+.btn.danger{color:#ffb1ba;background:#442536;border-color:#783948}
+.btn.danger:hover:not(:disabled){color:white;background:#8c3344}
+.btn.ghost{background:#162e52}
+.panel,.grid-2>*{min-width:0}
+.panel h2,.panel h3{margin-top:0;letter-spacing:-.03em;line-height:1.2}
+.panel input,.panel select,.panel textarea{max-width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+.panel :is(input[type=checkbox],input[type=radio]){min-height:auto}
+.field,.row>*{min-width:0}
+.row{flex-wrap:wrap}
+.gc-logo{background:url(./brand/geeks.png) center/contain no-repeat;width:181px;aspect-ratio:3.58}
+.gc-acesso{min-height:100dvh;display:grid;grid-template-columns:1.05fr 1fr}
+.gc-vitrine{background:#102446 url(./brand/loja.svg) center bottom/100% auto no-repeat;display:grid;justify-items:center;align-items:start}
+.gc-vitrine .gc-logo{width:min(68%,430px);margin-top:clamp(4vh,15vh,26vh)}
+.gc-lado{display:grid;place-items:center;padding:28px}
+.gc-lado form{background:none;border:none;box-shadow:none;padding:0;width:min(100%,382px)}
+.gc-kicker{font-size:.8rem;letter-spacing:.15em;color:var(--accent);font-weight:780}
+.gc-lado .brand{letter-spacing:-.055em;font-weight:800;font-size:clamp(2rem,3.7vw,3rem);margin:12px 0}
+.gc-lado form>p{margin:12px 0 26px;font-size:1.04rem}
+.gc-lado label{font-size:.94rem;font-weight:590;color:#ecf3ff}
+.gc-lado .field input{min-height:50px;background:#142a4b;border:1px solid #36527a;font-size:16px}
+.gc-lado .btn{width:100%;min-height:50px;margin:10px 0 18px;font-size:1.03rem}
+.gc-lado details{color:var(--muted)}
+summary{cursor:pointer}
+.gc-bad{color:#ffb1ba}
+.central-app.shell{max-width:1680px;margin:0 auto;padding:0 32px 60px calc(var(--menu) + 32px)}
+.gc-menu{background:#102446;position:fixed;left:0;top:0;bottom:0;width:var(--menu);display:flex;flex-direction:column;border-right:1px solid #1d365c;z-index:8}
+.gc-menu .gc-logo{flex-shrink:0;margin:26px auto 24px}
+.gc-tabs{display:grid;gap:3px;overflow:auto;padding:0 14px 12px;scrollbar-width:thin;position:relative}
+.gc-tabs button{display:flex;align-items:center;gap:11px;min-height:41px;padding:0 14px;border:0;background:transparent;font-size:.95rem;font-weight:560;white-space:nowrap;border-radius:9px;color:#cad9ef;cursor:pointer}
+.gc-tabs button:hover{color:white;background:#ffffff0e}
+.gc-tabs button[aria-selected=true]{background:var(--accent);color:#102446;font-weight:770}
+.gc-tabs button:focus-visible{outline-offset:-2px}
+.gc-arte{background:url(./brand/loja.svg) center bottom/100% auto no-repeat;flex:1 1 0;max-height:160px;margin-top:auto;mask-image:linear-gradient(transparent,#000 28%)}
+.central-app .admin-topbar{align-items:center;min-height:96px;padding:20px 0 18px;margin:0 0 24px;border-bottom:1px solid var(--line);gap:13px}
+.gc-ident h1{font-size:1.62rem;font-weight:800;letter-spacing:-.055em;line-height:1.1;margin:0 0 4px}
+.gc-ident small{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.gc-rede{display:flex;gap:6px 15px;flex-wrap:wrap;align-items:center;margin-right:auto;margin-left:8px}
+.gc-rede span{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.85rem;font-weight:580}
+.gc-rede .on:before,.gc-rede .off:before{content:"";width:8px;height:8px;border-radius:50%;background:#51ddb1;box-shadow:0 0 0 4px #51ddb111}
+.gc-rede .off:before{background:#ff837f}
+.gc-erro{display:flex;justify-content:space-between;align-items:center;gap:10px;overflow-wrap:anywhere}
+.gc-dica{border:1px solid #466587;box-shadow:0 23px 100px #0007;background:#142c50;width:min(90vw,500px);border-radius:20px;padding:27px;line-height:1.6;color:white}
+.gc-dica::backdrop{background:#040c1bc9;backdrop-filter:blur(4px)}
+.gc-dica h2{margin:0 0 16px;line-height:1.2}
+.gc-licao{border-top:1px solid var(--line);padding:14px 0}
+.gc-licao summary,.gc-ajustes summary{font-weight:660}
+.gc-licao[open] summary{color:var(--accent)}
+.gc-dividas{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;padding:14px 20px}
+.gc-dividas>.panel{flex-basis:100%}
+.gc-dividas>h2{font-size:1rem;margin:0}
+.gc-dividas>p{margin:0;font-size:.9rem}
+.gc-venda{display:grid;gap:14px;border:0;padding:0;margin:8px 0 18px;min-width:0}
+.gc-modo{display:grid;grid-template-columns:repeat(2,1fr);background:#0a1c35;padding:4px;border-radius:12px}
+.gc-modo .btn[aria-pressed=false]{background:transparent;color:#becfed}
+.gc-atalhos{gap:8px;flex-wrap:wrap;margin-top:8px}
+.gc-atalhos .btn{flex:1;padding-inline:10px}
+.gc-atalhos [aria-pressed=true]{background:#193e67;color:#89ccff;border-color:#80b8ef}
+.gc-previa{display:grid;gap:5px;background:#0c203e;border:1px solid #294873;padding:16px;border-radius:13px}
+.gc-previa>strong{font-size:1.1rem}
+.gc-previa>span,.gc-venda small,.gc-ajustes,.gc-venda summary{color:var(--muted);font-size:.9rem}
+.gc-previa>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.gc-previa>div:last-child{color:var(--accent);font-size:1.15rem;border-top:1px dashed #39597d;margin-top:5px;padding-top:8px}
+.gc-confirmar{min-height:48px}
+.gc-ajustes{padding-top:14px;border-top:1px solid var(--line)}
+.gc-ajustes summary{margin-bottom:14px}
+#panel-caixa .grid-2{align-items:start}
+.gc-venda .time-wheel-item{min-height:42px}
+.central-app .metric-card,.central-app .dash-station,.central-app .dash-insight{border-radius:14px}
+.central-app .metric-value{font-family:var(--font);font-weight:770;letter-spacing:-.05em}
+.central-app .banner{overflow-wrap:anywhere}
+@media(max-height:740px){.gc-menu .gc-logo{width:155px;margin:16px auto}.gc-tabs button{min-height:38px}.gc-tabs{gap:2px}}
+@media(max-width:1160px){
+ :root{--menu:204px}
+ .central-app.shell{padding-inline:calc(var(--menu) + 20px) 20px}
+ .gc-tabs{padding-inline:10px}
+ .gc-rede{order:3;flex-basis:100%;margin:0}
+}
+@media(max-width:990px){
+ .central-app.shell{padding-inline:20px}
+ .central-app .admin-topbar{margin:0;border:none;min-height:auto}
+ .gc-menu{position:sticky;top:0;width:auto;margin:0 -20px 18px;border:0;border-bottom:1px solid #29486e}
+ .gc-tabs{display:flex;gap:6px;padding:9px 16px;scrollbar-width:thin}
+ .gc-tabs button{min-height:44px}
+ .gc-menu .gc-logo,.gc-arte{display:none}
+}
+@media(max-width:730px){
+ .gc-acesso{display:flex;flex-direction:column}
+ .gc-vitrine{min-height:clamp(185px,33svh,345px);background-size:auto 90%}
+ .gc-vitrine .gc-logo{width:185px;margin-top:5vh}
+ .central-app.shell{padding-inline:14px}
+ .central-app .admin-topbar{padding:15px 0 13px;gap:12px 8px}
+ .gc-menu{margin-inline:-14px}
+ .gc-tabs{padding-inline:12px}
+ .gc-tabs button{padding:0 11px;gap:7px}
+ .central-app .admin-topbar-actions .btn {width:auto;font-size:.85rem;min-height:39px;padding:0 10px}
+ .central-app .admin-topbar-actions{width:auto;display:flex;gap:6px;flex-wrap:wrap}
+ .grid-2{grid-template-columns:minmax(0,1fr)}
+ .gc-rede span{font-size:.82rem}
+ .panel {padding:16px}
+ .panel>.panel{padding:12px}
+ .gc-atalhos .btn{min-width:75px}
+ .gc-lado form{width:min(100%,370px)}
+ .gc-lado{padding:22px}
+ .gc-vitrine .gc-logo{margin-top:16px}
+}
+dialog.modal-dialog{color:var(--ink);margin:auto;background:#142b4f;border:1px solid #355781;max-width:min(94vw,470px)}
+dialog.modal-dialog::backdrop{background:#030d20c7}
+.time-wheel-col select{min-width:89px}
+.pc-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,404px),1fr));align-items:start;gap:16px}
+.pc-card .pc-card-actions{grid-template-columns:1.35fr 1fr 1fr}
+.pc-card .pc-card-actions .btn{padding:7px;min-height:42px}
+.status-pill.ok{color:#7eebd5;background:#143c46}
+.status-pill.bad{color:#ffacb8;background:#432739}
+.gc-energia{margin-top:14px;border-top:1px solid #2a4268;padding-top:10px;font-size:.9rem;color:var(--muted)}
+.gc-energia .btn{margin:11px 8px 0 0}
+.gc-pedido{border:1px solid #d09c41}

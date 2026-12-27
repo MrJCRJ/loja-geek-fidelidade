@@ -1,0 +1,69 @@
+@font-face{font-family:Geeks;src:url(./brand/dm.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{--font:Geeks,"Segoe UI",sans-serif;--font-display:var(--font);--muted:#b0c4e3}
+.locked-screen,.gl-offline{--accent:#ffbf44;--line:#304e77;--danger:#ffb2b6;color:#f7f9ff;background:#091931;height:100dvh;padding:0;overflow-y:auto}
+.locked-screen :focus-visible,.gl-offline :focus-visible{outline:3px solid #70beff;outline-offset:3px}
+.auth-stage{height:100dvh;min-height:0;overflow-y:auto;background:radial-gradient(ellipse at 14% 47%,#183b6d,transparent 65%),#091a37;grid-template-rows:auto minmax(min-content,1fr)}
+.auth-top{padding:15px 4vw;background:#081830ef;position:relative;z-index:5;border-bottom:1px solid #20395e}
+.gl-brand{display:flex;align-items:center;gap:18px;white-space:nowrap}
+.auth-top strong{font-size:1.52rem;letter-spacing:-.04em}
+.gl-brand span{font-size:1.1rem;color:#f8fbff;font-weight:720;border-left:1px solid #486288;padding-left:18px}
+.auth-top .pill{max-width:65%;text-align:right;white-space:normal;color:#deebff;padding:6px 13px;overflow-wrap:anywhere}
+.auth-top .pill.warn{color:#ffd788}
+.auth-top .pill.bad{color:#ffc3ca}
+.auth-desk{grid-template-columns:minmax(0,1.12fr) minmax(395px,1fr);padding:0;gap:0;margin:26px auto;width:min(1100px,90%);align-self:center;align-items:stretch;border:1px solid #33547d;border-radius:26px;overflow:hidden;background:#112748;box-shadow:0 24px 58px #030e2359}
+.gl-store{padding:clamp(28px,4vh,56px) 10% 0;display:flex;align-items:center;flex-direction:column;position:relative;isolation:isolate;background:#102446;border-right:1px solid #30496c}
+.gl-store::after{content:"";position:absolute;bottom:0;left:0;right:0;max-width:min(21.42vw,266px);margin:auto;mask-image:linear-gradient(90deg,transparent,black 17%,black 83%,transparent);height:min(15vw,186px);background:linear-gradient(#102446,transparent 40%),url(./brand/loja.svg) center bottom/auto 100% no-repeat;z-index:-1}
+.gl-logo{width:min(100%,338px);aspect-ratio:3.58;background:url(./brand/geeks.png) center/contain no-repeat}
+.gl-steps{width:max-content;max-width:100%;font-size:1.02rem;line-height:1.45;margin:clamp(22px,4vh,50px) auto 0;padding:0 0 min(15vw,186px)}
+.gl-steps h2{font-size:1.45rem;letter-spacing:-.04em;margin:0}
+.gl-steps ol{list-style:none;padding:0;margin:13px 0 18px;display:grid;gap:10px;counter-reset:passo}
+.gl-steps li{counter-increment:passo;display:flex;gap:11px;align-items:center}
+.gl-steps li:before{content:counter(passo);display:grid;place-content:center;background:#213e69;color:#ffcf67;flex:none;width:27px;height:27px;border-radius:9px;font-weight:800;font-size:14px}
+.gl-steps p{margin:0;font-size:.92em;color:var(--muted)}
+.gl-access{padding:clamp(24px,4.5vh,54px) clamp(27px,4vw,56px);display:grid;gap:14px;align-content:center}
+.lock-auth h1{font-size:clamp(1.95rem,3.5vw,2.55rem);letter-spacing:-.048em}
+.gl-access p{margin:0;font-size:1rem;line-height:1.4}
+.lock-auth label{color:#e2ecff;font-weight:600;font-size:1rem}
+.lock-auth input{min-height:52px;font:inherit;font-weight:470;font-size:1.07rem;padding:11px 15px;border-radius:11px;background:#0a1b37;color:white;border:1px solid #3b5b85}
+.lock-auth input::placeholder{color:#92a8c8}
+.lock-auth input:focus{background:#081833;border-color:#68b1ff}
+.lock-auth label.gl-check{display:flex;gap:10px;align-items:center;font-size:.92rem;font-weight:510;cursor:pointer}
+.lock-auth input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--accent);margin:0;flex:none}
+.gl-access .btn,.auth-quiet button,.gl-offline .btn{min-height:46px;font-family:inherit;border-radius:11px;font-weight:700}
+.gl-access .auth-submit,.gl-offline .btn{font-size:1.13rem;color:#122343;background:#ffc04a;min-height:54px;border:none;box-shadow:0 2px 0 #da9229}
+.gl-access .auth-submit:hover:not(:disabled),.gl-offline .btn:hover{background:#ffd26f}
+.gl-access button:disabled{opacity:.66;cursor:default}
+.auth-quiet{display:grid;grid-template-columns:.94fr 1.25fr;gap:10px}
+.auth-quiet button,.gl-access .btn.ghost{font-size:.96rem;text-decoration:none;color:#f5f9ff;border:1px solid #45618d;background:#1e3963}
+.auth-quiet button:hover:not(:disabled),.gl-access .btn.ghost:hover{background:#274a7b}
+.gl-request{font:inherit;font-weight:640;color:#ffd071;border:0;border-top:1px solid #335177;background:none;padding:17px 0 2px;cursor:pointer}
+.gl-request:hover{text-decoration:underline;text-underline-offset:4px}
+.gl-notice{background:#433527;color:#ffde9e;padding:12px 15px;border-radius:10px}
+.gl-offline .offline-card{width:min(580px,94vw);padding:34px;display:grid;justify-items:start;gap:18px;background:#132b50}
+.gl-offline :is(p,h1){margin:0;line-height:1.42}
+.gl-offline .gl-logo{width:182px}
+.gl-offline details{overflow-wrap:anywhere;max-width:100%;cursor:pointer}
+.face-gate{background:linear-gradient(transparent 64%,#02081ca3)}
+.face-gate .btn{color:#0d2242;background:#ffbf44}
+.face-gate .btn.ghost{background:#132746;color:white}
+@media(max-height:780px){
+ .auth-top{padding-block:9px}
+ .auth-desk{margin-block:14px}
+ .gl-access{padding-block:21px;gap:12px}
+ .gl-steps{margin-top:19px;padding-bottom:min(13vw,158px)}
+ .gl-store::after{height:min(13vw,158px);max-width:min(18.57vw,226px)}
+ .gl-logo{width:260px}
+ .gl-store{padding-top:22px}
+ .lock-auth{gap:10px}
+ .lock-auth input,.gl-access .auth-submit{min-height:46px}
+}
+@media(max-width:900px),(max-height:640px){
+ .auth-desk{width:min(490px,94%);display:block}
+ .gl-store{display:none}
+ .gl-access{padding:22px}
+ .auth-top{padding:8px 14px;gap:9px}
+ .gl-brand{gap:8px;flex-wrap:wrap}
+ .gl-brand span{padding-left:8px}
+ .auth-top .pill{font-size:.83rem;max-width:52%}
+ .auth-quiet button{font-size:.89rem}
+}

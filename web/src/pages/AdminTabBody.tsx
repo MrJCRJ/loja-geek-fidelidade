@@ -176,7 +176,7 @@ export function AdminTabBody({
         />
       )}
       {tab === "saude" && !clerk && <SaudeTab onError={setError} />}
-      {tab === "ajuda" && !clerk && <AjudaTab clerk={false} />}
+      {tab === "ajuda" && <AjudaTab clerk={clerk} />}
       {tab === "equipe" && !clerk && (
         <EquipeTab remoteReadOnly={remoteReadOnly} onError={setError} onToast={toast.push} />
       )}

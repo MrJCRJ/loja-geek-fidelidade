@@ -75,13 +75,29 @@ export function LockedScreen({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [registerNotice, setRegisterNotice] = useState("");
+  const [pedir,setPedir]=useState(false);
+  const [usarFoto,setUsarFoto]=useState(false);
+  function limpar(){
+    setRegisterNotice("");
+    setPedir(false);
+    setUsarFoto(false);
+    setName("");
+    setPassword("");
+    setUsername("");
+  }
+  function trocar(modo:"login"|"register"){
+    limpar();
+    setAuthMode(modo);
+    onDismissNoCredit?.();
+  }
   useEffect(() => {
     if (!accountCreated) return;
     setAuthMode("login");
+    setUsarFoto(false);
     setUsername(accountCreated.username);
     setPassword("");
     setName("");
-    setRegisterNotice("Cadastro concluído. Entre com seu usuário e senha. A hora entra no caixa.");
+    setRegisterNotice("Conta criada. Compre tempo no caixa e entre com a sua senha.");
   }, [accountCreated]);
   const [openUntil, setOpenUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -120,11 +136,11 @@ export function LockedScreen({
         />
 
         <header className="auth-top">
-          <div>
+          <div className="gl-brand">
             <strong>GeekLock</strong>
             <span>{config?.stationName || "Estação"}</span>
           </div>
-          <span className={`pill ${pillTone}`}>
+          <span role="status" className={`pill ${pillTone}`}>
             {statusIcon(scanReason)} {status}
           </span>
         </header>
@@ -177,126 +193,106 @@ export function LockedScreen({
 
         {gate === "password" && !(authMode === "register" && registerFaceStep) ? (
         <main className="auth-desk">
-          {authMode === "login" ? (
+          <aside className="gl-store">
+            <div role="img" aria-label="Geeks Celular e Game" className="gl-logo"/>
+            <div className="gl-steps">
+              <h2>Como jogar</h2>
+              <ol>
+                <li>Entre com sua conta ou crie uma aqui.</li>
+                <li>Compre tempo no caixa com seu usuário.</li>
+                <li>Entre no PC e confira o tempo disponível.</li>
+              </ol>
+              <p>Esqueceu a senha? Peça ajuda no balcão.</p>
+            </div>
+          </aside>
+          <section className="gl-access">
+            {authMode === "login" ? (
             <>
-              {registerNotice ? <p className="auth-done">{registerNotice}</p> : null}
               <form
                 className="lock-auth"
-                onSubmit={(e) => {
+                autoComplete="off"
+                onSubmit={e => {
                   e.preventDefault();
-                  onAccountLogin(username.trim(), password);
+                  if(authBusy || (pedir && openCooling)) return;
+                  if(!pedir){ onAccountLogin(username.trim(), password); return; }
+                  void onRequestOpen(username.trim(),password).then(sent=>{
+                    if(!sent) return;
+                    setOpenUntil(Date.now()+120_000);
+                    setNow(Date.now());
+                    setPedir(false);
+                    setPassword("");
+                    setRegisterNotice("");
+                  });
                 }}
               >
-                <h1>Entre na máquina</h1>
-                <p className="muted">Usuário e senha desta conta. Sem hora, o PC continua travado.</p>
+                <h1>{pedir ? "Hora em aberto" : "Entrar no PC"}</h1>
+                {pedir ? <p className="gl-notice">A equipe precisa autorizar. O PC usa seu saldo primeiro. O tempo extra será cobrado no caixa ao final da sessão.</p>
+                  : <p className="muted">Use a sua conta Geeks para começar.</p>}
+                {!pedir && registerNotice && <p className="auth-done" role="status">{registerNotice}</p>}
                 <label>
                   Usuário
-                  <input
-                    value={username}
-                    autoComplete="username"
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                    minLength={3}
-                  />
+                  <input value={username} autoComplete="off" placeholder="Seu usuário" spellCheck={false}
+                    onChange={e=>{setUsername(e.target.value);setRegisterNotice("");}}
+                    required minLength={3} disabled={authBusy}/>
                 </label>
                 <label>
                   Senha
-                  <input
-                    type="password"
-                    value={password}
-                    autoComplete="current-password"
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={1}
-                  />
+                  <input type="password" value={password} placeholder="Sua senha" autoComplete="off"
+                    onChange={e=>setPassword(e.target.value)} required disabled={authBusy}/>
                 </label>
-                {error ? <p className="error-text">{error}</p> : null}
-                <button className="btn auth-submit" type="submit" disabled={authBusy}>
-                  {authBusy ? "…" : "Entrar"}
+                {error && <p className="error-text" role="alert">{error}</p>}
+                <button className="btn auth-submit" type="submit" disabled={authBusy || (pedir && openCooling)}>
+                  {authBusy ? "Aguarde…" : pedir ? "Enviar pedido à equipe" : "Entrar"}
                 </button>
               </form>
-              <div className="auth-quiet">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRegisterNotice("");
-                    setAuthMode("register");
-                  }}
-                >
-                  Criar conta
-                </button>
-                <button
-                  type="button"
-                  disabled={authBusy || openCooling}
-                  onClick={() => {
-                    void onRequestOpen(username.trim(), password).then((sent) => {
-                      if (!sent) return;
-                      const until = Date.now() + 120_000;
-                      setOpenUntil(until);
-                      setNow(Date.now());
-                    });
-                  }}
-                >
-                  {openCooling ? "Pedido enviado" : "Pedir hora em aberto"}
-                </button>
-                <button type="button" onClick={onUseFace}>
-                  Entrar pela webcam
-                </button>
-              </div>
-              {openCooling ? (
-                <p className="auth-hint">Pedido enviado. Este PC continua travado até a equipe liberar.</p>
-              ) : null}
+              {pedir ? <button type="button" className="btn ghost" disabled={authBusy}
+                onClick={()=>trocar("login")}>Voltar para entrar</button> :
+                <>
+                  <div className="auth-quiet">
+                    <button type="button" disabled={authBusy} onClick={()=>trocar("register")}>Criar conta</button>
+                    <button type="button" disabled={authBusy} onClick={()=>{limpar();onUseFace();}}>Entrar pela webcam</button>
+                  </div>
+                  <button className="gl-request" type="button" disabled={authBusy || openCooling}
+                    onClick={()=>{setPedir(true);onDismissNoCredit?.();}}>
+                    {openCooling ? "Novo pedido em "+Math.ceil((openUntil-now)/1000)+" s" : "Pedir hora em aberto"}
+                  </button>
+                  {openCooling && <p className="auth-done" role="status">Pedido enviado. Aguarde a liberação da equipe.</p>}
+                </>
+              }
             </>
           ) : (
-            <form
-              className="lock-auth"
-              onSubmit={(e) => {
-                e.preventDefault();
-                onAccountRegister({ name: name.trim(), username: username.trim(), password }, "auto");
-              }}
-            >
+            <form className="lock-auth" autoComplete="off" onSubmit={e=>{
+              e.preventDefault();
+              if(!authBusy) onAccountRegister({name:name.trim(),username:username.trim(),password},usarFoto && camReady ? "auto" : "skip");
+            }}>
               <h1>Crie sua conta</h1>
-              <p className="auth-warn">Criar conta não libera este PC. A hora entra no caixa.</p>
-              <label>
-                Nome
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  minLength={2}
-                  autoComplete="name"
-                />
+              <p className="muted">Depois, informe o usuário no caixa para comprar tempo.</p>
+              <label>Nome
+                <input value={name} placeholder="Seu nome" onChange={e=>setName(e.target.value)}
+                  required minLength={2} autoComplete="off" disabled={authBusy}/>
               </label>
-              <label>
-                Usuário
-                <input
-                  value={username}
-                  autoComplete="username"
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                  minLength={3}
-                />
+              <label>Usuário
+                <input value={username} autoComplete="off" placeholder="Mínimo de 3 caracteres" spellCheck={false}
+                  onChange={e=>setUsername(e.target.value)} required minLength={3} disabled={authBusy}/>
               </label>
-              <label>
-                Senha
-                <input
-                  type="password"
-                  value={password}
-                  autoComplete="new-password"
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={6}
-                />
+              <label>Senha
+                <input type="password" value={password} autoComplete="new-password" placeholder="Mínimo de 6 caracteres"
+                  onChange={e=>setPassword(e.target.value)} required minLength={6} disabled={authBusy}/>
               </label>
-              {error ? <p className="error-text">{error}</p> : null}
+              {camReady && <label className="gl-check">
+                <input type="checkbox" checked={usarFoto} disabled={authBusy} onChange={e=>setUsarFoto(e.target.checked)}/>
+                Cadastrar meu rosto pela webcam (opcional)
+              </label>}
+              {error && <p className="error-text" role="alert">{error}</p>}
               <button className="btn auth-submit" type="submit" disabled={authBusy}>
-                {authBusy ? "…" : "Criar conta"}
+                {authBusy ? "Aguarde…" : "Criar conta"}
               </button>
-              <button className="btn ghost" type="button" onClick={() => setAuthMode("login")}>
+              <button className="btn ghost" type="button" disabled={authBusy} onClick={()=>trocar("login")}>
                 Voltar para entrar
               </button>
             </form>
           )}
+          </section>
         </main>
         ) : null}
       </div>
@@ -350,7 +346,7 @@ export function LockedScreen({
               : "0m 00s"}
           </p>
           <p className="welcome-hint">
-            {noCreditSplash ? "Login certo. Sem hora este PC não abre. Passe no caixa." : "Entrando…"}
+            {noCreditSplash ? "Compre tempo no caixa ou volte ao login e peça hora em aberto." : "Entrando…"}
           </p>
           {noCreditSplash ? (
             <button

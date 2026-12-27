@@ -7,7 +7,7 @@ type Props = {
   onChange: (hours: number, minutes: number) => void;
 };
 
-function Wheel({
+function CampoTempo({
   value,
   options,
   onPick,
@@ -19,23 +19,12 @@ function Wheel({
   label: string;
 }) {
   return (
-    <div className="time-wheel-col">
-      <span className="muted" style={{ fontSize: "0.75rem" }}>
-        {label}
-      </span>
-      <div className="time-wheel" role="listbox" aria-label={label}>
-        {options.map((n) => (
-          <button
-            key={n}
-            type="button"
-            className={`time-wheel-item ${n === value ? "on" : ""}`}
-            onClick={() => onPick(n)}
-          >
-            {String(n).padStart(2, "0")}
-          </button>
-        ))}
-      </div>
-    </div>
+    <label className="time-wheel-col">
+      {label}
+      <select value={value} onChange={e=>onPick(Number(e.target.value))}>
+        {options.map(n=><option key={n} value={n}>{String(n).padStart(2,"0")}</option>)}
+      </select>
+    </label>
   );
 }
 
@@ -52,8 +41,8 @@ export function TimeDurationPicker({ hours, minutes, onChange }: Props) {
 
   return (
     <div className="time-wheels">
-      <Wheel
-        label="Hora"
+      <CampoTempo
+        label="Horas"
         value={hours}
         options={hourOpts}
         onPick={(h) => {
@@ -61,8 +50,8 @@ export function TimeDurationPicker({ hours, minutes, onChange }: Props) {
           onChange(h, m);
         }}
       />
-      <Wheel
-        label="Min"
+      <CampoTempo
+        label="Minutos"
         value={minutes}
         options={minOpts}
         onPick={(m) => onChange(hours, m)}

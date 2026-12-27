@@ -82,8 +82,7 @@ export function EstacoesTab({
 
   const pairBox = !remoteReadOnly ? (
     <p className="muted" style={{ margin: "0 0 0.75rem" }}>
-      GeekLock novo: na rede da loja ele acha o Central sozinho. Só ponha o nome do PC (ex. PC-02) e
-      Conectar.
+      Para adicionar uma estação na rede da loja, abra o GeekLock no PC, informe o nome da estação e clique em Conectar.
     </p>
   ) : null;
 

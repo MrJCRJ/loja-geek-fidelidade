@@ -54,7 +54,7 @@ export function PcCardList({
 }: Props) {
   return (
     <div role="tabpanel" id="panel-estacoes" aria-labelledby="tab-estacoes">
-      <h2 style={{ marginTop: 0 }}>PCs</h2>
+      <h2 style={{ marginTop: 0 }}>Estações da loja</h2>
       {pairBox}
       {stations.length === 0 && <p className="muted">Nenhum PC pareado.</p>}
       <div className="pc-cards">
@@ -68,7 +68,7 @@ export function PcCardList({
           const bits = healthBits(s);
           const diskWarn = s.disk_free_pct != null && s.disk_free_pct < 15;
           return (
-            <section key={s.id} className="panel pc-card">
+            <section key={s.id} className={openReq ? "panel pc-card gc-pedido" : "panel pc-card"}>
               <div className="pc-card-head">
                 <h2>{s.name}</h2>
                 <span className={`status-pill ${online ? "ok" : "bad"}`}>{online ? "online" : "offline"}</span>
@@ -86,9 +86,8 @@ export function PcCardList({
                   {diskWarn ? " · disco baixo" : ""}
                 </p>
               )}
-              <p className="muted mono" style={{ margin: "0 0 0.75rem" }}>
-                {formatDisplay(s)}
-              </p>
+              {s.display_width != null && s.display_height != null &&
+                <p className="muted mono" style={{ margin: "0 0 0.75rem" }}>{formatDisplay(s)}</p>}
               {openReq && !remoteReadOnly && (
                 <div className="panel" style={{ marginBottom: "0.75rem", boxShadow: "none" }}>
                   <p style={{ margin: "0 0 0.5rem" }}>
@@ -128,13 +127,15 @@ export function PcCardList({
                     <button className="btn ghost" type="button" onClick={() => sendCmd(s.id, "end_session")}>
                       Encerrar
                     </button>
+                  </div>
+                  <details className="gc-energia"><summary>Energia do PC</summary>
                     <button className="btn ghost" type="button" onClick={() => void sendPower(s.id, s.name, "hibernate")}>
                       Hibernar
                     </button>
                     <button className="btn ghost" type="button" onClick={() => void sendPower(s.id, s.name, "shutdown")}>
                       Desligar
                     </button>
-                  </div>
+                  </details>
                 </>
               ) : null}
             </section>

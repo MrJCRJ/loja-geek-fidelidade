@@ -9,16 +9,16 @@ type Props = {
 
 export function OfflineScreen({ status, error, banner, onRetry }: Props) {
   return (
-    <div className="screen">
+    <div className="screen gl-offline">
       {banner}
-      <div className="card offline-card">
-        <h1 className="brand">GeekLock</h1>
-        <span className="pill bad">Central offline</span>
+      <div className="card offline-card" role="status">
+        <div role="img" aria-label="Geeks Celular e Game" className="gl-logo"/>
+        <h1 className="brand">Sem conexão com a central</h1>
         <p className="kiosk-lead">
-          PC bloqueado. O GeekLock reconecta sozinho quando a central voltar. Destravar só pelo GeekCentral.
+          O PC está bloqueado. O GeekLock tenta reconectar automaticamente. Se demorar, avise a equipe no balcão.
         </p>
         <p className="muted kiosk-status">{status}</p>
-        {error && <p className="error-text">{error}</p>}
+        {error && <details><summary>Detalhes para a equipe</summary><p className="error-text">{error}</p></details>}
         <div className="row">
           <button className="btn" type="button" onClick={onRetry}>
             Tentar de novo

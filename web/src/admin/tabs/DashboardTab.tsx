@@ -258,7 +258,7 @@ export function DashboardTab({ onError, team }: Props) {
           <h2 style={{ margin: 0 }}>Dashboard</h2>
           <p className="muted" style={{ margin: "0.25rem 0 0" }}>
             {metrics
-              ? `${metrics.unit.unitName} · atualizado ${new Date(metrics.generatedAt).toLocaleTimeString("pt-BR")} · use e estabilidade`
+              ? `${metrics.unit.unitName} · atualizado ${new Date(metrics.generatedAt).toLocaleTimeString("pt-BR")} · uso e estabilidade`
               : "Insight, semana e histórico"}
           </p>
         </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, getAdminToken, setAdminToken, type Customer } from "../api";
 import { AdminTabs, CLERK_TABS } from "../admin/components/AdminTabs";
+import { DicaRapida } from "../admin/tabs/AjudaTab";
 import { AdminLogin } from "./AdminLogin";
 import { AdminTabBody } from "./AdminTabBody";
 import { ConsoleAlertBar } from "../admin/components/ConsoleAlertBar";
@@ -21,6 +22,7 @@ type ConfirmState = {
 } | null;
 
 export default function AdminPage() {
+  const [entrando,setEntrando] = useState(false);
   const [token, setToken] = useState(getAdminToken());
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -73,6 +75,8 @@ export default function AdminPage() {
 
   useEffect(() => {
     const onAuthExpired = () => {
+      setPassword("");
+      setSelected(null);
       setToken(null);
       setError("Sessão expirada. Entre de novo com usuário e senha.");
     };
@@ -131,6 +135,8 @@ export default function AdminPage() {
 
   const login = async (e: FormEvent) => {
     e.preventDefault();
+    if (entrando) return;
+    setEntrando(true);
     setError("");
     try {
       const res = await api<{
@@ -143,6 +149,7 @@ export default function AdminPage() {
         body: JSON.stringify({ username: username.trim() || undefined, password }),
         token: null,
       });
+      setPassword("");
       setAdminToken(res.token);
       setToken(res.token);
       setRole(res.role === "clerk" ? "clerk" : "admin");
@@ -152,17 +159,24 @@ export default function AdminPage() {
       toast.push(res.role === "clerk" ? "Modo equipe" : "Login ok", "ok");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha no login");
-    }
+    } finally { setEntrando(false); }
   };
 
   const logout = () => {
     setAdminToken(null);
     setToken(null);
+    setPassword("");
+    setUsername("");
+    setSelected(null);
+    setError("");
+    setLive([]);
+    setTab("dashboard");
   };
 
   if (!token) {
     return (
       <AdminLogin
+        busy={entrando}
         username={username}
         password={password}
         error={error}
@@ -176,7 +190,7 @@ export default function AdminPage() {
   const clerk = role === "clerk";
 
   return (
-    <div className={`shell ${clerk ? "clerk-shell" : ""}`}>
+    <div className={`shell central-app ${clerk ? "clerk-shell" : ""}`}>
       <ToastStack items={toast.toasts} onDismiss={toast.dismiss} />
       <ConfirmModal
         open={Boolean(confirmState)}
@@ -195,38 +209,18 @@ export default function AdminPage() {
       />
 
       <div className="admin-topbar">
-        <div>
-          {clerk ? (
-            <>
-              <h1 className="brand">Loja</h1>
-              <p className="muted" style={{ margin: 0 }}>
-                {displayName || "Equipe"}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="muted" style={{ margin: 0 }}>
-                geeks · Celular e Game · {data.settings.unitName}
-                {displayName ? ` · ${displayName}` : ""}
-                {remoteReadOnly ? " · só leitura (casa)" : ""}
-              </p>
-              <h1 className="brand">GeekCentral</h1>
-              {data.health ? (
-                <p className="muted" style={{ margin: "0.35rem 0 0" }}>
-                  API {data.health.ok ? "ok" : "falha"} · Face{" "}
-                  <span className={data.health.faceService ? "tag ouro" : "tag noface"}>
-                    {data.health.faceService ? "online" : "offline"}
-                  </span>
-                </p>
-              ) : (
-                <p className="muted" style={{ margin: "0.35rem 0 0" }}>
-                  Health: —
-                </p>
-              )}
-            </>
-          )}
+        <div className="gc-ident">
+          <h1>GeekCentral</h1>
+          <small>{data.settings.unitName} · {displayName || (clerk ? "Equipe" : "Administração")}</small>
+        </div>
+        <div className="gc-rede">
+          {data.health ? <>
+            <span className={data.health.ok?"on":"off"}>Central {data.health.ok?"online":"indisponível"}</span>
+            <span className={data.health.faceService?"on":"off"}>Serviço facial {data.health.faceService?"online":"offline"}</span>
+          </> : <span>Consultando a Central…</span>}
         </div>
         <div className="admin-topbar-actions">
+          {tab !== "ajuda" && <DicaRapida assunto={tab}/>}
           {installHint && (
             <button
               className="btn ghost"
@@ -239,11 +233,11 @@ export default function AdminPage() {
                 toast.push("No celular: menu → Adicionar à tela inicial", "info");
               }}
             >
-              App
+              Instalar
             </button>
           )}
-          {!clerk && (
-            <button className="btn ghost" type="button" onClick={() => data.refreshNow()}>
+          {tab !== "dashboard" && (
+            <button className="btn ghost" type="button" onClick={() => data.refreshNow().then(()=>toast.push("Dados atualizados","ok")).catch(()=>setError("Conexão indisponível. Tente atualizar novamente."))}>
               Atualizar
             </button>
           )}
@@ -258,7 +252,9 @@ export default function AdminPage() {
         clerk={clerk}
         onChange={(id) => {
           if (clerk && !CLERK_TABS.includes(id)) return;
+          setError("");
           setTab(id);
+          window.scrollTo(0,0);
         }}
       />
 
@@ -277,7 +273,8 @@ export default function AdminPage() {
               }),
             })
               .then((res) => {
-                setAdminToken(res.token);
+                setPassword("");
+      setAdminToken(res.token);
                 setToken(res.token);
                 setNeedsBootstrap(false);
                 setDisplayName(res.displayName || bootName);
@@ -309,11 +306,6 @@ export default function AdminPage() {
       {remoteReadOnly && (
         <div className="banner warn">De casa só dá para ver. Controle dos PCs e caixa: {shopUrl}</div>
       )}
-      {installHint && !remoteReadOnly && !clerk && (
-        <div className="banner warn">
-          No celular: menu do navegador → Adicionar à tela inicial. Link da loja: {shopUrl}
-        </div>
-      )}
       {sysAlerts.length > 0 && !clerk && (
         <div className={`banner ${sysAlerts.some((a) => a.severity === "error") ? "" : "warn"}`}>
           {sysAlerts[0].message}
@@ -321,7 +313,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      {error && <div className="banner">{error}</div>}
+      {error && <div className="banner gc-erro" role="alert">{error}<button className="btn ghost" onClick={()=>setError("")}>Fechar</button></div>}
 
       {token && (
         <ConsoleAlertBar

@@ -582,7 +582,7 @@ export default function App() {
     setCustomer(null);
     setScore(null);
     setScanReason(undefined);
-    setStatus("Digite outro usuário e senha");
+    setStatus("Conectado ao servidor");
     setError("");
   }, [welcomeCustomer]);
 
@@ -1655,6 +1655,7 @@ export default function App() {
         setScanning(false);
         setScanReason(undefined);
         setScore(null);
+        setError("");
         setStatus("Digite usuário e senha");
       }}
       onRequestOpen={(username, password) => {

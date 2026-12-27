@@ -3,7 +3,7 @@ import { OpenDueList, PayMethodPicker } from "../components/OpenDueList";
 import { VendaHora } from "../components/VendaHora";
 import { api, type Customer } from "../../api";
 import { formatHours } from "../format";
-import { sellCustomerTime, type PayMethod } from "../sellTime";
+import { sellCustomerTime, tarifa, type PayMethod } from "../sellTime";
 import type { AdminSettings, TimeLedgerRow } from "../types";
 
 type Props = {
@@ -62,12 +62,14 @@ export function CaixaTab({
       const res = await sellCustomerTime({
         customer: selected,
         payMethod,
+        hourPrice:tarifa(selected,settings.hourPriceReais || 10,settings.subscriberHourDiscountPct),
         input,
         askConfirm,
         onError,
         amountError: "Informe um valor em reais",
       });
       if (!res) return;
+      setPayMethod("");
       if (res.customer) setSelected(res.customer);
       const msg = `Creditou ${formatHours(res.creditedSeconds || 0)}`;
       setCaixaMsg(msg);
@@ -86,7 +88,7 @@ export function CaixaTab({
     <OpenDueList onError={onError} onToast={onToast} remoteReadOnly={remoteReadOnly} />
     <div className="grid-2">
       <section className="panel">
-        <h2>Caixa — PDV rápido</h2>
+        <h2>Venda de horas</h2>
         <p className="muted">
           Tarifa: R$ {settings.hourPriceReais.toFixed(2)}/h · Assinante: −
           {settings.subscriberHourDiscountPct}% nas horas (não é ilimitado).
@@ -94,18 +96,19 @@ export function CaixaTab({
         <div className="field">
           <label>Buscar cliente</label>
           <input
-            placeholder="Nome, WhatsApp…"
+            placeholder="Nome, usuário ou telefone"
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            disabled={busy} onChange={(e) => {setFilter(e.target.value);setPayMethod("");setSelected(null);setCaixaMsg("");}}
           />
         </div>
         <div className="field">
           <label>Cliente</label>
           <select
-            value={selected?.id || ""}
+            disabled={busy} value={selected?.id || ""}
             onChange={(e) => {
               const c = customers.find((x) => x.id === e.target.value) || null;
               setSelected(c);
+              setPayMethod("");
               setCaixaMsg("");
               if (c) loadTimeForCustomer(c.id).catch(() => undefined);
             }}
@@ -114,6 +117,7 @@ export function CaixaTab({
             {filteredCustomers.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
+                {c.username ? " (@"+c.username+")" : ""}
                 {c.subscription_status === "active" ? " ★" : ""} — {formatHours(c.time_balance_seconds ?? 0)}
               </option>
             ))}
@@ -139,13 +143,17 @@ export function CaixaTab({
             </p>
             <PayMethodPicker value={payMethod} onChange={setPayMethod} />
             <VendaHora
-              hourPrice={settings.hourPriceReais || 10}
-              subscriber={selected.subscription_status === "active"}
+              key={selected.id}
+              hourPrice={tarifa(selected,settings.hourPriceReais || 10,settings.subscriberHourDiscountPct)}
+              nome={selected.name}
+              saldo={selected.time_balance_seconds ?? 0}
+              pagamento={payMethod}
               packs={settings.hourPacks}
               busy={busy}
               onSellHours={(hours) => void vender({ hours })}
               onSellReais={(amountReais) => void vender({ amountReais })}
             />
+            <details className="gc-ajustes"><summary>Correções</summary>
             <div className="row" style={{ alignItems: "flex-end", flexWrap: "wrap", gap: 8, marginTop: "0.75rem" }}>
               <div className="field">
                 <label>Tirar horas a mais</label>
@@ -155,12 +163,21 @@ export function CaixaTab({
                 className="btn ghost"
                 type="button"
                 disabled={busy}
-                onClick={() => {
-                  const hours = Number(removeHours);
+                onClick={async () => {
+                  const hours = Number(removeHours.replace(",","."));
                   if (!hours || hours <= 0) {
                     onError("Informe as horas a tirar");
                     return;
                   }
+                  if (!Number.isFinite(hours) || Math.round(hours*3600)<1 || Math.round(hours*3600)>(selected.time_balance_seconds??0)){
+                    onError("Confira o saldo e as horas que deseja retirar.");return;
+                  }
+                  const confirmar=await askConfirm({
+                    title:"Retirar horas?",
+                    message:`Retirar ${hours} h do saldo de ${selected.name}? Esta correção não gera reembolso.`,
+                    danger:true,confirmLabel:"Confirmar retirada",
+                  });
+                  if(!confirmar) return;
                   setBusy(true);
                   api<{ customer?: Customer }>(`/api/customers/${selected.id}/time/adjust`, {
                     method: "POST",
@@ -187,7 +204,8 @@ export function CaixaTab({
             <p className="muted" style={{ marginTop: "0.35rem" }}>
               O que sai daqui não volta para a conta.
             </p>
-            {caixaMsg && <p>{caixaMsg}</p>}
+          </details>
+          {caixaMsg && <p>{caixaMsg}</p>}
             </>
             )}
           </>

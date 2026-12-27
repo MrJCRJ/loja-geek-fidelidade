@@ -6,7 +6,7 @@ vi.mock("../api", () => ({
 }));
 
 import { api } from "../api";
-import { sellCustomerTime } from "./sellTime";
+import { sellCustomerTime, tarifa, preverVenda } from "./sellTime";
 
 const customer = { id: "c1", name: "Ana", level: "bronze", points: 0 } as Customer;
 
@@ -63,5 +63,22 @@ describe("sellCustomerTime", () => {
       method: "POST",
       body: JSON.stringify({ amountReais: 10, paymentMethod: "pix" }),
     });
+  });
+});
+
+describe("prévia do caixa", () => {
+  it("calcula a venda por tempo e por valor com a tarifa normal", () => {
+    const preco=tarifa(customer,10,20);
+    expect(preco).toBe(10);
+    expect(preverVenda(preco,{hours:1.5})).toEqual({segundos:5400,valor:15});
+    expect(preverVenda(preco,{amountReais:2.5})).toEqual({segundos:900,valor:2.5});
+  });
+  it("só desconta a assinatura ativa e dentro do prazo", () => {
+    const assinante = {...customer,subscription_status:"active" as const};
+    expect(tarifa({...assinante, subscription_expires_at:"2001-01-01"},10,20)).toBe(10);
+    const preco=tarifa(assinante,10,20);
+    expect(preco).toBe(8);
+    expect(preverVenda(preco,{hours:5/60})).toEqual({segundos:300,valor:0.67});
+    expect(preverVenda(preco,{amountReais:4})).toEqual({segundos:1800,valor:4});
   });
 });
